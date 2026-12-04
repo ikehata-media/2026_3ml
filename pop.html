@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3L・3M ゲームリンク集</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(37, 99, 235, 0.12);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      margin: 8px;
+      background-color: #f9fafb;
+      color: #1f2937;
+    }
+    h1 {
+      font-size: 1rem;
+      margin: 0 0 8px;
+      color: #111827;
+    }
+    .hint {
+      font-size: 0.72rem;
+      color: #4b5563;
+      margin: 0 0 8px;
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .columns {
+        grid-template-columns: 1fr;
+      }
+    }
+    .class-section {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 6px 8px 8px;
+    }
+    h2 {
+      font-size: 0.85rem;
+      margin: 0 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #e5e7eb;
+      color: #111827;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+      gap: 6px;
+    }
+    .card {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      z-index: 1;
+    }
+    .card.is-active {
+      z-index: 30;
+    }
+    .card:hover {
+      z-index: 30;
+    }
+    .thumb-link {
+      display: block;
+      aspect-ratio: 16 / 9;
+      background-color: #f3f4f6;
+      overflow: hidden;
+      text-decoration: none;
+      border-radius: 5px 5px 0 0;
+    }
+    .thumb-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4b5563;
+      font-size: 0.68rem;
+    }
+    .card-body {
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .code {
+      font-size: 0.65rem;
+      color: #4b5563;
+      flex-shrink: 0;
+    }
+    .name {
+      font-weight: bold;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: #111827;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .game-link {
+      display: inline-block;
+      font-size: 0.65rem;
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .game-link:hover {
+      text-decoration: underline;
+    }
+    .desc-trigger {
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .desc {
+      font-size: 0.68rem;
+      color: #4b5563;
+      line-height: 1.3;
+      padding: 3px 4px;
+      border-radius: 4px;
+      background-color: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .desc.ready {
+      color: #1f2937;
+      background-color: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .popover-thumb {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 6px);
+      width: 176px;
+      max-width: 82vw;
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.22);
+      padding: 5px;
+      opacity: 0;
+      transform: translate(-50%, 6px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 50;
+    }
+    .popover-thumb.align-left {
+      left: 0;
+      transform: translate(0, 6px) scale(0.96);
+    }
+    .popover-thumb.align-right {
+      left: auto;
+      right: 0;
+      transform: translate(0, 6px) scale(0.96);
+    }
+    .desc-trigger:hover .popover-thumb,
+    .card.is-active .popover-thumb {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+      pointer-events: auto;
+    }
+    .desc-trigger:hover .popover-thumb.align-left,
+    .card.is-active .popover-thumb.align-left {
+      transform: translate(0, 0) scale(1);
+    }
+    .desc-trigger:hover .popover-thumb.align-right,
+    .card.is-active .popover-thumb.align-right {
+      transform: translate(0, 0) scale(1);
+    }
+    .popover-media {
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #f3f4f6;
+      border-radius: 5px;
+      overflow: hidden;
+      text-decoration: none;
+    }
+    .popover-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .popover-caption {
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      color: #111827;
+    }
+    .popover-open {
+      color: #2563eb;
+      font-weight: bold;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>3L・3M ゲームリンク集</h1>
+  <p class="hint">解説文にカーソルを合わせるかタップするとサムネイルが浮き出ます（iPadは解説文をタップして表示、画像や「遊ぶ」からゲームへ移動できます）。</p>
+
+  <div class="columns">
+    <!-- 左カラム：3L -->
+    <section class="class-section">
+      <h2>3L</h2>
+      <div class="grid">
+        <!-- 3L 01 えりち -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">01</span>
+              <span class="name" title="えりち">えりち</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">先輩たちとクイズ形式で楽しく勉強しよう！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://ikehata-media.github.io/2026_3ml/asa.html" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1dm_mJJ-fratGKgpzS7yqctK3HzDmWQDN&sz=w400" alt="えりち サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 01 えりち</span>
+                  <a class="popover-open" href="https://ikehata-media.github.io/2026_3ml/asa.html" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://ikehata-media.github.io/2026_3ml/asa.html" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 02 3M -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">02</span>
+              <span class="name" title="3M">3M</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">3M3L2026年全ゲームリンク集</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://ikehata-media.github.io/2026_3ml/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=16YDHiWlmcAylN902Kq5hg44zdbOUgWsm&sz=w400" alt="3M サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 02 3M</span>
+                  <a class="popover-open" href="https://ikehata-media.github.io/2026_3ml/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://ikehata-media.github.io/2026_3ml/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 03 うめ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">03</span>
+              <span class="name" title="うめ">うめ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">甘いお菓子の世界で遊んで学ぼう！お菓子のミニゲームがいっぱい！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l03umemoto/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1QzeV88Z7P2JB37G7-JGcn1jcGVd5e3u5&sz=w400" alt="うめ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 03 うめ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l03umemoto/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l03umemoto/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 04 くし -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">04</span>
+              <span class="name" title="くし">くし</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">色彩検定リズムゲーム！タイミングよく回答をタッチしよう</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l04kushibe/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1A5O4o4UTJXnTAA78_GidCRVCDKhEldT2&sz=w400" alt="くし サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 04 くし</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l04kushibe/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l04kushibe/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 05 こい -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">05</span>
+              <span class="name" title="こい">こい</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">色んな国の特徴で国を当てよう！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l05koizumi/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1448rebbmOCe0m7mcT1fEiQmNStoCS10g&sz=w400" alt="こい サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 05 こい</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l05koizumi/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l05koizumi/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 06 さかちゃん -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">06</span>
+              <span class="name" title="さかちゃん">さかちゃん</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">君の暗算力で迫り来るボスを倒せ！算数シューティング！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l06sakamaki/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1wNSRhViIwuupRFF97RrYPzA81efi_u_f&sz=w400" alt="さかちゃん サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 06 さかちゃん</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l06sakamaki/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l06sakamaki/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 07 しま -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">07</span>
+              <span class="name" title="しま">しま</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">お客さんにヘアメイクをしながら、メイクについて勉強できるゲームです</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l07shimazaki/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1N9Wp0osevBs6ZOUNRGjs6teoIb18Q3ee&sz=w400" alt="しま サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 07 しま</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l07shimazaki/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l07shimazaki/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 08 しん -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">08</span>
+              <span class="name" title="しん">しん</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <div class="popover-media"><div class="placeholder">準備中</div></div>
+                <div class="popover-caption"><span>3L 08 しん</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3L 09 せい -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">09</span>
+              <span class="name" title="せい">せい</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/ace/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">
+                  <div class="placeholder">準備中</div>
+                </a>
+                <div class="popover-caption">
+                  <span>3L 09 せい</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/ace/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/ace/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 10 たな -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">10</span>
+              <span class="name" title="たな">たな</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">漢字の読みを入力して技を繰り出し漢字エネミーを倒せ！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/kanjifighter/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1FEYC4iwmxJU22w9NURvTHIXbfzN6ghD-&sz=w400" alt="たな サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 10 たな</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/kanjifighter/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/kanjifighter/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 11 ちょう -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">11</span>
+              <span class="name" title="ちょう">ちょう</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <div class="popover-media"><div class="placeholder">準備中</div></div>
+                <div class="popover-caption"><span>3L 11 ちょう</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3L 12 の -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">12</span>
+              <span class="name" title="の">の</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">マリオをプレイしながら数学が学べるゲーム</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l12noya/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1tMHWjzTpDbcoVZfKsvglNMwQKwLgWrTH&sz=w400" alt="の サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 12 の</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l12noya/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l12noya/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 13 はぎ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">13</span>
+              <span class="name" title="はぎ">はぎ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">常識を学べるゲームとお城で迷路ができるゲーム</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/jyoshikijyoshiki/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1hDerazBarCrGjJc3f-1Nybsj2hR4wq8D&sz=w400" alt="はぎ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 13 はぎ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/jyoshikijyoshiki/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/jyoshikijyoshiki/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 14 ひら -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">14</span>
+              <span class="name" title="ひら">ひら</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <div class="popover-media"><div class="placeholder">準備中</div></div>
+                <div class="popover-caption"><span>3L 14 ひら</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3L 15 ふく -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">15</span>
+              <span class="name" title="ふく">ふく</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l15fukuda01/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1H1sXJNtfp_QcTz6zonHx98DFe4G3DycA&sz=w400" alt="ふく サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 15 ふく</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l15fukuda01/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l15fukuda01/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 16 ふじ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">16</span>
+              <span class="name" title="ふじ">ふじ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">ゲーム3点。ジャンルは沢山ですがどれもバカゲーです。ハイスコアを目指してください（鬼畜）</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l16fujita/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1oAUyzLQGa1UkrMBwRF391dhq6sZskjfI&sz=w400" alt="ふじ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 16 ふじ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l16fujita/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l16fujita/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 17 ほづ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">17</span>
+              <span class="name" title="ほづ">ほづ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">音楽の基礎知識を身につけよう！わかるだけで音楽の見方が変わるかも…？</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l17hodumi0219/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1YTr3T_x78buzKW_7zepF6O3M-VT4cMpP&sz=w400" alt="ほづ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 17 ほづ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l17hodumi0219/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l17hodumi0219/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 18 笹かま -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">18</span>
+              <span class="name" title="笹かま">笹かま</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">三つゲームがあるよ。ちょっとホラゲややってみたい人はぜひ！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/18ho-ri-" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1o3TxpQdt1X-1Hls4acyzI4so8_TzX_wX&sz=w400" alt="笹かま サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 18 笹かま</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/18ho-ri-" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/18ho-ri-" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 19 まさ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">19</span>
+              <span class="name" title="まさ">まさ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">日本舞踊を踊る宇宙人を倒しながら伝説の剣を探すRPG 魚を焼くおじさんと仲良くなれ！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l19masauji/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=15MCYMdDEUUtJfaZUKBBZ-XVA37ymAFFc&sz=w400" alt="まさ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 19 まさ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l19masauji/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l19masauji/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 20 まつ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">20</span>
+              <span class="name" title="まつ">まつ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">アメリカ州パズル＋近世版80億分の1</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/matsudatesite/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1AM3PNJjh6TPHQsZwEoawoNJ2jftq_bgc&sz=w400" alt="まつ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 20 まつ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/matsudatesite/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/matsudatesite/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 21 みた -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">21</span>
+              <span class="name" title="みた">みた</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">個性豊かなキャラクター達と楽しく学べる、4択クイズ式学習ゲーム！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l21mitani01/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1SbEuldFzFfLsrP6a_SspV7xkGL-J0S-f&sz=w400" alt="みた サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 21 みた</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l21mitani01/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l21mitani01/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 22 もり -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">22</span>
+              <span class="name" title="もり">もり</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">算数シューティングゲーム。難易度がどんどん上がってく</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l22morikawamio?usp=sharing" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1MzvrtBRybv_mOPKZ5e08gNn_bt7aFs3M&sz=w400" alt="もり サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 22 もり</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l22morikawamio?usp=sharing" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l22morikawamio?usp=sharing" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 23 もん -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">23</span>
+              <span class="name" title="もん">もん</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">師匠と一緒に漢字の修行をしよう！間違えると師匠からの鉄槌が…？</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l23monma/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1ar2bmn9Xm3TGeW42Hs5Cme7nyJGDvLGb&sz=w400" alt="もん サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 23 もん</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l23monma/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l23monma/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 24 あ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">24</span>
+              <span class="name" title="あ">あ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">相棒と動物クイズで謎を解き、旧校舎から脱出するホラーゲーム</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l24yamadaaa/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1mXOW-HSzIEIO39ghMKYVH4l8i1MpzWue&sz=w400" alt="あ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 24 あ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l24yamadaaa/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l24yamadaaa/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 25 ま -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">25</span>
+              <span class="name" title="ま">ま</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">たのしい日本史～一問一答</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l25mayu/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=16MK-ZNSKg80vgst5ouMkZnZvmUYQnuco&sz=w400" alt="ま サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 25 ま</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l25mayu/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l25mayu/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 26 じゅ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">26</span>
+              <span class="name" title="じゅ">じゅ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <div class="popover-media"><div class="placeholder">準備中</div></div>
+                <div class="popover-caption"><span>3L 26 じゅ</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3L 27 え -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">27</span>
+              <span class="name" title="え">え</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">日本文化を学ぶ</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l27yly01/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1tJfsi6Aly3YvOC0G3STOQwPJ3vZvHN1Ne&sz=w400" alt="え サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 27 え</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l27yly01/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l27yly01/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3L 28 芳村 -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">28</span>
+              <span class="name" title="芳村">芳村</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">可愛い猫たちと一緒にスパルタ英学習をしよう！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3l28ririsann" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1jS7RruZAQin7oFaqQOBDG7IV-BUGN4-3P&sz=w400" alt="芳村 サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3L 28 芳村</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3l28ririsann" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3l28ririsann" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 右カラム：3M -->
+    <section class="class-section">
+      <h2>3M</h2>
+      <div class="grid">
+        <!-- 3M 01 ガ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">01</span>
+              <span class="name" title="ガ">ガ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m01ougaka-cafe/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=12QRfqzkqUG9zY0OHYct42elqUap5bcFI&sz=w400" alt="ガ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 01 ガ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m01ougaka-cafe/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m01ougaka-cafe/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 02 日 -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">02</span>
+              <span class="name" title="日">日</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">ダンジョンの中で迷う、怪物から逃げながら三つの鍵をさがす 、ダンジョンを脱出頑張ろ！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/d/1e6EjHguGp4-ltu1VYA5vdOD8cBxLHuF1/p/1RDCrEoOJIPUcuJ-CpkZ8DTzHyGgCkD2u/edit" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1cXWVspU6kbnKNeSInuT2dHeii8b7Waff&sz=w400" alt="日 サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 02 日</span>
+                  <a class="popover-open" href="https://sites.google.com/d/1e6EjHguGp4-ltu1VYA5vdOD8cBxLHuF1/p/1RDCrEoOJIPUcuJ-CpkZ8DTzHyGgCkD2u/edit" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/d/1e6EjHguGp4-ltu1VYA5vdOD8cBxLHuF1/p/1RDCrEoOJIPUcuJ-CpkZ8DTzHyGgCkD2u/edit" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 03 はごころ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">03</span>
+              <span class="name" title="はごころ">はごころ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">FPSゲームです。モードは二種類あります。同じコードを使えば友達とも一緒にできる...はず...</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://wako0718.github.io/html/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1SpjsMM2OQLBQgJqC46sh2c2xuSLWN4K0&sz=w400" alt="はごころ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 03 はごころ</span>
+                  <a class="popover-open" href="https://wako0718.github.io/html/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://wako0718.github.io/html/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 04 お -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">04</span>
+              <span class="name" title="お">お</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m04ogata?usp=sharing" target="_blank" rel="noopener noreferrer">
+                  <div class="placeholder">準備中</div>
+                </a>
+                <div class="popover-caption">
+                  <span>3M 04 お</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m04ogata?usp=sharing" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m04ogata?usp=sharing" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 05 おちけい -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">05</span>
+              <span class="name" title="おちけい">おちけい</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">白雪姫がリンゴを収穫しまーす</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/view/ringogame/full-page-embed" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1tcsJI7VR6emyohVjEDMVHNGOBWi-kZoV&sz=w400" alt="おちけい サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 05 おちけい</span>
+                  <a class="popover-open" href="https://sites.google.com/view/ringogame/full-page-embed" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/view/ringogame/full-page-embed" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 06 かねぴ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">06</span>
+              <span class="name" title="かねぴ">かねぴ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://e24049-commits.github.io/game/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1wVfJpxqVostbA2YhFYIiNuHpl8ITCDD8&sz=w400" alt="かねぴ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 06 かねぴ</span>
+                  <a class="popover-open" href="https://e24049-commits.github.io/game/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://e24049-commits.github.io/game/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 07 ククク -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">07</span>
+              <span class="name" title="ククク">ククク</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">悪夢を見ている人たちを救うゲーム｜</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m07kubotaa/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1jR1VMRKGCKXHBprP1ZlaWiT8L3eLJBg1&sz=w400" alt="ククク サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 07 ククク</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m07kubotaa/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m07kubotaa/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 08 鍵付き蔵 -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">08</span>
+              <span class="name" title="鍵付き蔵">鍵付き蔵</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">ミニゲームが3つ入っています 電話交換手 怪盗脱出 儀式阻止</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m-gamestock08" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1tWwuac0PReO_IE0VDkalwMepAQVgEXej&sz=w400" alt="鍵付き蔵 サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 08 鍵付き蔵</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m-gamestock08" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m-gamestock08" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 08 鍵付きの薬局蔵 -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">08</span>
+              <span class="name" title="鍵付きの薬局蔵">鍵付きの薬局蔵</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">雨音と薬草の香りに包まれ、乳鉢で軟膏を練る癒やしの調剤室ライフ。</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/apothecary-sort-000" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=11JPJKOGNTGt-_VPG3NWYFqX5ik6GPYzb&sz=w400" alt="鍵付きの薬局蔵 サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 08 鍵付きの薬局蔵</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/apothecary-sort-000" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/apothecary-sort-000" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 09 さかちゃん -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">09</span>
+              <span class="name" title="さかちゃん">さかちゃん</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">ただの漢字クイズだよー</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m09sakaoka01/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1ejwjihtZ7wnF2jlowQS15YA3FwqBrt1J&sz=w400" alt="さかちゃん サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 09 さかちゃん</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m09sakaoka01/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m09sakaoka01/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 10 ささみ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">10</span>
+              <span class="name" title="ささみ">ささみ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">ボイジャー1号で惑星の神話を巡り、レコードで宇宙人と心を通わせるRPGです。</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3msasaki01?usp=sharing" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=18551q8ONimaH_MRjhmZanXq6Emy_idIw&sz=w400" alt="ささみ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 10 ささみ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3msasaki01?usp=sharing" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3msasaki01?usp=sharing" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 11 しぶたに -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">11</span>
+              <span class="name" title="しぶたに">しぶたに</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">2D横スクロールゲーム。しぶやをゴールに導こう！</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m11shibuya01/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1p0CEvEPjFvTTiQTGoEBQi0Q8EO0uMyG_&sz=w400" alt="しぶたに サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 11 しぶたに</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m11shibuya01/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m11shibuya01/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 12 るる -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">12</span>
+              <span class="name" title="るる">るる</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">BLノベルゲームです。最初のやつは上司とイチャイチャできます。二つ目のやつはエンディングを選べます。</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m12shimada01/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=10ZSwpUqt_CEzTVRxD9us4_WDBwpP0kEK&sz=w400" alt="るる サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 12 るる</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m12shimada01/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m12shimada01/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 13 み -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">13</span>
+              <span class="name" title="み">み</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">閉店後コンビニに閉じ込められた主人公が謎のお助けに起き上がれながらタスクをこなす推理ゲームです</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m-13/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=10WYqWH2796UmUxRHhrs-DNZaTLNzsXlj3&sz=w400" alt="み サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 13 み</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m-13/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m-13/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 14 こも -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">14</span>
+              <span class="name" title="こも">こも</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m14somekawa" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1XepYdmHLWYns__MenNxyQEuqy6zOX5k3&sz=w400" alt="こも サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 14 こも</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m14somekawa" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m14somekawa" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 15 平ら -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">15</span>
+              <span class="name" title="平ら">平ら</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">グラスを弾いてお客さんに届けよう</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m15taira/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1b7fPp5mRzi1_HrdAUtufmYp5La1fewGU&sz=w400" alt="平ら サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 15 平ら</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m15taira/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m15taira/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 16 すずき -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">16</span>
+              <span class="name" title="すずき">すずき</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">お肉を焼くゲーム。最高なお肉の状態になるように高得点を目指そう</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/m16sss/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=10we8dZO0buyjk-wYBqna7OxfOhY5PePe&sz=w400" alt="すずき サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 16 すずき</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/m16sss/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/m16sss/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 17 たんじまーと -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">17</span>
+              <span class="name" title="たんじまーと">たんじまーと</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">馬を積み上げるゲームです。8頭全てにスキルがあり、曲者揃いです。</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3mtajima01/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1evweLUeTQLl1Eu2q6KPOnlsaUVaUNqPh&sz=w400" alt="たんじまーと サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 17 たんじまーと</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3mtajima01/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3mtajima01/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 18 ばーてぃー -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">18</span>
+              <span class="name" title="ばーてぃー">ばーてぃー</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m18chiba/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1w1bLCQLYf9jPY76eHw3DhYx5xxC2k_z-&sz=w400" alt="ばーてぃー サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 18 ばーてぃー</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m18chiba/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m18chiba/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 19 かずなり -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">19</span>
+              <span class="name" title="かずなり">かずなり</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">何も残らないスクラッチ時代のゲームみたいになった</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/ch1rush1v1/" target="_blank" rel="noopener noreferrer">
+                  <div class="placeholder">準備中</div>
+                </a>
+                <div class="popover-caption">
+                  <span>3M 19 かずなり</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/ch1rush1v1/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/ch1rush1v1/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 20 藤ねこ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">20</span>
+              <span class="name" title="藤ねこ">藤ねこ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">タイピングゲーム、できました</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m20fujisawayu" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=13tXrKZa0c8WH2HGcxBHDY3A2tfkwiKRb&sz=w400" alt="藤ねこ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 20 藤ねこ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m20fujisawayu" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m20fujisawayu" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 21 ま -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">21</span>
+              <span class="name" title="ま">ま</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m21maeshiro01/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1l6VLBZUJZZMD3bhLw2nX1Vbvros5Gut_&sz=w400" alt="ま サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 21 ま</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m21maeshiro01/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m21maeshiro01/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 22 も -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">22</span>
+              <span class="name" title="も">も</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m22moriyakasumi22/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1g0EHgGhrULjLT6mYAqxRkMe0Ubs2sGCb&sz=w400" alt="も サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 22 も</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m22moriyakasumi22/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m22moriyakasumi22/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 23 ダーヤマ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">23</span>
+              <span class="name" title="ダーヤマ">ダーヤマ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">ドローイング練習ゲーム（見本を見てドローイング！描いた絵がリズムに乗って切り替わって踊っている様に見えます。）</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/23yamada01?usp=sharing" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=19TB0vlXacTjo-Jq7z3CzbECQ1vJCmbnG&sz=w400" alt="ダーヤマ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 23 ダーヤマ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/23yamada01?usp=sharing" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/23yamada01?usp=sharing" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 24 Peroメ -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">24</span>
+              <span class="name" title="Peroメ">Peroメ</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc">ゲームの説明、プレイしたくなるような30字程度</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3m25yokoyama01/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1bttQhnytCTu-zoF6_t7WsViNdvEt5Spt&sz=w400" alt="Peroメ サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 24 Peroメ</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3m25yokoyama01/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3m25yokoyama01/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+
+        <!-- 3M 25 やよい -->
+        <article class="card">
+          <div class="card-body">
+            <div class="title-row">
+              <span class="code">25</span>
+              <span class="name" title="やよい">やよい</span>
+            </div>
+            <div class="desc-trigger">
+              <div class="desc ready">漢字テスト（2種類）、動物をつなげて消していくパズルゲーム、数字を並べ替えるやつの4種類</div>
+              <div class="popover-thumb">
+                <a class="popover-media" href="https://sites.google.com/etoile.ed.jp/3myoshida/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://drive.google.com/thumbnail?id=1bb4kqx-Xb50NeSHeSA7VQVj5ik6GPYzb&sz=w400" alt="やよい サムネイル">
+                </a>
+                <div class="popover-caption">
+                  <span>3M 25 やよい</span>
+                  <a class="popover-open" href="https://sites.google.com/etoile.ed.jp/3myoshida/" target="_blank" rel="noopener noreferrer">開く →</a>
+                </div>
+              </div>
+            </div>
+            <a class="game-link" href="https://sites.google.com/etoile.ed.jp/3myoshida/" target="_blank" rel="noopener noreferrer">ゲームを開く</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll('.card'));
+
+    function updatePopoverAlignment() {
+      const vw = window.innerWidth;
+      const halfWidth = 88;
+      cards.forEach((card) => {
+        const pop = card.querySelector('.popover-thumb');
+        if (!pop) return;
+        pop.classList.remove('align-left', 'align-right');
+        const rect = card.getBoundingClientRect();
+        const center = rect.left + rect.width / 2;
+        if (center - halfWidth < 8) {
+          pop.classList.add('align-left');
+        } else if (center + halfWidth > vw - 8) {
+          pop.classList.add('align-right');
+        }
+      });
+    }
+
+    function clearActiveCards(exceptCard = null) {
+      cards.forEach((c) => {
+        if (c !== exceptCard) {
+          c.classList.remove('is-active');
+        }
+      });
+    }
+
+    document.querySelectorAll('.desc-trigger').forEach((trigger) => {
+      const card = trigger.closest('.card');
+      trigger.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const willActivate = !card.classList.contains('is-active');
+        clearActiveCards(card);
+        card.classList.toggle('is-active', willActivate);
+        updatePopoverAlignment();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.card')) {
+        clearActiveCards();
+      }
+    });
+
+    document.querySelectorAll('.popover-media img').forEach((img) => {
+      img.addEventListener('error', () => {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'placeholder';
+        placeholder.textContent = '準備中';
+        img.replaceWith(placeholder);
+      });
+    });
+
+    window.addEventListener('resize', updatePopoverAlignment);
+    updatePopoverAlignment();
+  </script>
+</body>
+</html>
